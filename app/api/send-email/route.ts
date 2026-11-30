@@ -8,13 +8,14 @@ export async function POST(req: Request) {
     // 1. Updated to match your frontend form schema
     const { name, email, phone, service, message } = await req.json();
 
+    const sender = process.env.EMAIL_SENDER;
     const transporter = nodemailer.createTransport({
-      host: "smtp.ionos.co.uk",
-      port: 587,
+      host: process.env.EMAIL_HOST,
+      port: Number(process.env.EMAIL_PORT) || 587,
       secure: false,
       auth: {
-        user: "contact@cyberpeers.co.uk",
-        pass: "4FROdCo?!)tT", // Tip: Move this to process.env.SMTP_PASSWORD later!
+        user: sender,
+        pass: process.env.EMAIL_APP_PASSWORD,
       },
       tls: {
         rejectUnauthorized: false,
@@ -36,8 +37,8 @@ export async function POST(req: Request) {
     });
 
     const mailOptions = {
-      from: `"Cyberpeers" <contact@cyberpeers.co.uk>`, 
-      to: "contact@cyberpeers.co.uk",
+      from: `"Cyberpeers" <${sender}>`, 
+      to: sender,
       subject: `New Contact Form Submission from ${name}`,
       html,
     };

@@ -8,13 +8,14 @@ export async function POST(req: Request) {
     // 1. Updated to match the frontend (only extract what you need for this email)
     const { name, email } = await req.json();
 
+    const sender = process.env.EMAIL_SENDER;
     const transporter = nodemailer.createTransport({
-      host: "smtp.ionos.co.uk",
-      port: 587,
+      host: process.env.EMAIL_HOST,
+      port: Number(process.env.EMAIL_PORT) || 587,
       secure: false, 
       auth: {
-        user: "contact@cyberpeers.co.uk",
-        pass: "4FROdCo?!)tT", 
+        user: sender,
+        pass: process.env.EMAIL_APP_PASSWORD,
       },
       tls: {
         rejectUnauthorized: false,
@@ -33,7 +34,7 @@ export async function POST(req: Request) {
     });
 
     const mailOptions = {
-      from: `"Cyberpeers" <contact@cyberpeers.co.uk>`, 
+      from: `"Cyberpeers" <${sender}>`, 
       to: email,
       subject: `Thank You for Contacting Cyberpeers`,
       html,
